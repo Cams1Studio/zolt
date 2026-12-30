@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZOLT — Le guide urbain des spots cool en France</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            void: '#0a0a0a',
+            surface: '#121215',
+            obsidian: '#18181d',
+            line: '#26262e',
+            limeNeon: '#a3e635',
+            violetNeon: '#a855f7',
+            roseNeon: '#f43f5e',
+            blueNeon: '#38bdf8',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0a0a0a;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes popFade {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-pop {
+      animation: popFade 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-void text-zinc-100 font-sans antialiased selection:bg-limeNeon selection:text-void">
+  <!-- Barre supérieure sticky -->
+  <header class="sticky top-0 z-40 bg-void/90 backdrop-blur-md border-b border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identité -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center font-display font-bold text-lg text-limeNeon shadow-inner">
+          ZL
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-xl sm:text-2xl tracking-tight text-white">
+              ZO<span class="text-limeNeon">LT</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-obsidian border border-line text-zinc-300">
+              Youth Edition
+            </span>
+          </div>
+          <p class="text-xs text-zinc-400">
+            Les meilleurs spots cool à Paris et partout en France pour sortir, ride, chiner &amp; chiller
+          </p>
+        </div>
+      </div>
+
+      <!-- Actions globales -->
+      <div class="flex items-center gap-2 sm:gap-2.5 ml-auto">
+        <button
+          id="randomSpotBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-obsidian hover:bg-zinc-800 text-limeNeon border border-limeNeon/30 transition cursor-pointer"
+        >
+          <span>🎲</span>
+          <span>Spot au hasard</span>
+        </button>
+
+        <button
+          id="favoritesFilterBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-obsidian hover:bg-zinc-800 text-zinc-200 border border-line transition cursor-pointer"
+          aria-pressed="false"
+        >
+          <span id="favBtnIcon">♡</span>
+          <span>Favoris</span>
+          <span id="favCountBadge" class="px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-zinc-800 text-zinc-300">
+            0
+          </span>
+        </button>
+
+        <button
+          id="openAddSpotBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-limeNeon hover:bg-lime-300 text-void transition cursor-pointer"
+        >
+          <span>+</span>
+          <span>Proposer un spot</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barre de recherche et filtres -->
+    <div class="border-t border-line/80 bg-surface/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <!-- Recherche + Arrondissement + Ville + Badge -->
+          <div class="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="relative flex-1">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-sm pointer-events-none">🔍</span>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Rechercher un spot, quartier, métro, vibe..."
+                class="w-full pl-9 pr-8 py-2 rounded-xl bg-obsidian border border-line text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-limeNeon transition"
+              />
+              <button
+                id="clearSearchBtn"
+                type="button"
+                title="Effacer la recherche"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs px-1 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <select
+              id="arrondissementFilter"
+              aria-label="Filtrer par arrondissement"
+              class="px-3 py-2 rounded-xl bg-obsidian border border-line text-sm text-zinc-200 focus:outline-none focus:border-limeNeon transition cursor-pointer"
+            >
+              <option value="ALL">Tous les arrondissements</option>
+            </select>
+
+            <select
+              id="cityFilter"
+              aria-label="Filtrer par ville ou région"
+              class="px-3 py-2 rounded-xl bg-obsidian border border-line text-sm text-zinc-200 focus:outline-none focus:border-limeNeon transition cursor-pointer"
+            >
+              <option value="ALL">Toute la France (Paris &amp; régions)</option>
+            </select>
+
+            <select
+              id="badgeFilter"
+              aria-label="Filtrer par badge"
+              class="px-3 py-2 rounded-xl bg-obsidian border border-line text-sm text-zinc-200 focus:outline-none focus:border-limeNeon transition cursor-pointer"
+            >
+              <option value="ALL">Tous les badges</option>
+              <option value="pépouze">😌 Pépouze</option>
+              <option value="spot safe">🛡️ Spot safe</option>
+              <option value="très fréquenté">🔥 Très fréquenté</option>
+              <option value="à la cool">✌️ À la cool</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filtres catégories -->
+        <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <!-- Résumé des résultats -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div class="flex items-center gap-2.5">
+        <p id="resultsCount" class="text-sm text-zinc-300 font-medium"></p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          class="hidden text-xs font-semibold text-limeNeon hover:underline cursor-pointer"
+        >
+          Réinitialiser les filtres
+        </button>
+      </div>
+      <p class="text-xs text-zinc-500">
+        Paris &amp; régions de France • Clique sur un badge pour voter • Clique sur une carte pour les détails
+      </p>
+    </div>
+
+    <!-- VUE LISTE -->
+    <section id="listViewSection" aria-label="Liste des spots">
+      <div id="spotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- État vide -->
+      <div
+        id="emptyState"
+        class="hidden rounded-2xl bg-surface border border-line p-10 text-center my-6"
+      >
+        <div class="text-4xl mb-3">🕵️‍♂️</div>
+        <h2 class="font-display font-bold text-lg text-white mb-1">Aucun spot trouvé</h2>
+        <p class="text-sm text-zinc-400 mb-4">
+          Essaie un autre mot-clé, change de catégorie ou réinitialise tes filtres.
+        </p>
+        <button
+          id="emptyResetBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-bold bg-limeNeon text-void hover:bg-lime-300 transition cursor-pointer"
+        >
+          Voir tous les spots
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modale Détail d'un Spot -->
+  <div
+    id="spotDetailModal"
+    class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div
+      id="spotDetailContent"
+      class="w-full max-w-lg rounded-2xl bg-surface border border-line p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-pop"
+    ></div>
+  </div>
+
+  <!-- Modale Comment y Aller / Itinéraire -->
+  <div
+    id="directionsModal"
+    class="hidden fixed inset-0 z-[55] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="directionsModalTitle"
+  >
+    <div
+      id="directionsModalContent"
+      class="w-full max-w-md rounded-2xl bg-surface border border-[#22c55e]/45 p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-pop"
+    ></div>
+  </div>
+
+  <!-- Modale Ajouter un Spot -->
+  <div
+    id="addSpotModal"
+    class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-lg rounded-2xl bg-surface border border-line p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-pop">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-display font-bold text-xl text-white">Proposer un spot</h2>
+          <p class="text-xs text-zinc-400">Ajoute une pépite validée à la liste ZOLT</p>
+        </div>
+        <button
+          id="closeAddSpotBtn"
+          type="button"
+          class="w-8 h-8 rounded-lg bg-obsidian hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="addSpotForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Nom du spot *</label>
+          <input
+            name="name"
+            type="text"
+            required
+            placeholder="Ex: Bowl de la Muette, Fripe Oberkampf..."
+            class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-line text-sm text-white focus:outline-none focus:border-limeNeon"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Catégorie *</label>
+            <select
+              name="category"
+              required
+              class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-line text-sm text-white focus:outline-none focus:border-limeNeon"
+            >
+              <option value="Ride">🛹 Ride</option>
+              <option value="Fun & Indoor">🕹️ Fun &amp; Indoor</option>
+              <option value="Style & Fripes">🧥 Style &amp; Fripes</option>
+              <option value="Spots Photo">📸 Spots Photo</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Arrondissement (si Paris)</label>
+            <select
+              name="arrondissement"
+              class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-line text-sm text-white focus:outline-none focus:border-limeNeon"
+            >
+              <option value="">Hors Paris</option>
+              <option value="1er">1er</option>
+              <option value="2e">2e</option>
+              <option value="3e">3e</option>
+              <option value="4e">4e</option>
+              <option value="5e">5e</option>
+              <option value="6e">6e</option>
+              <option value="7e">7e</option>
+              <option value="8e">8e</option>
+              <option value="9e">9e</option>
+              <option value="10e">10e</option>
+              <option value="11e">11e</option>
+              <option value="12e">12e</option>
+              <option value="13e">13e</option>
+              <option value="14e">14e</option>
+              <option value="15e">15e</option>
+              <option value="16e">16e</option>
+              <option value="17e">17e</option>
+              <option value="18e">18e</option>
+              <option value="19e">19e</option>
+              <option value="20e">20e</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Ville *</label>
+            <input
+              name="city"
+              type="text"
+              required
+              value="Paris"
+              placeholder="Ex: Paris, Lyon, Marseille, Bordeaux..."
+              class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-line text-sm text-white focus:outline-none focus:border-limeNeon"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Région *</label>
+            <input
+              name="region"
+              type="text"
+              required
+              value="Île-de-France"
+              placeholder="Ex: Île-de-France, Auvergne-Rhône-Alpes..."
+              class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-line text-sm text-white focus:outline-none focus:border-limeNeon"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Adresse exacte *</label>
+          <input
+            name="address"
+            type="text"
+            required
+            placeholder="Ex: 14 Rue de Lancry, 75010 Paris"
+            class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-line text-sm text-white focus:outline-none focus:border-limeNeon"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Métro / RER / Tram le plus proche *</label>
+          <input
+            name="transport"
+            type="text"
+            required
+            placeholder="Ex: République (M3, M5, M8, M9, M11)"
+            class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-line text-sm text-white focus:outline-none focus:border-limeNeon"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Vibe &amp; description *</label>
+          <textarea
+            name="description"
+            rows="3"
+            required
+            placeholder="Pourquoi ce spot vaut le détour ?"
+            class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-line text-sm text-white focus:outline-none focus:border-limeNeon"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            id="cancelAddSpotBtn"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-obsidian hover:bg-zinc-800 text-zinc-300 cursor-pointer"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-limeNeon hover:bg-lime-300 text-void cursor-pointer"
+          >
+            Publier le spot
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de notification -->
+  <div
+    id="toastContainer"
+    class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"
+  ></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      FAVORITES: 'zolt_favorites_v1',
+      BADGES: 'zolt_badges_v1',
+      CUSTOM_SPOTS: 'zolt_custom_spots_v1',
+    };
+
+    const CATEGORIES = [
+      { id: 'ALL', label: 'Tous les spots', icon: '⚡' },
+      { id: 'Ride', label: 'Ride', icon: '🛹' },
+      { id: 'Fun & Indoor', label: 'Fun & Indoor', icon: '🕹️' },
+      { id: 'Style & Fripes', label: 'Style & Fripes', icon: '🧥' },
+      { id: 'Spots Photo', label: 'Spots Photo', icon: '📸' },
+    ];
+
+    const BADGE_TYPES = [
+      { key: 'pépouze', label: 'Pépouze', icon: '😌' },
+      { key: 'spot safe', label: 'Spot safe', icon: '🛡️' },
+      { key: 'très fréquenté', label: 'Très fréquenté', icon: '🔥' },
+      { key: 'à la cool', label: 'À la cool', icon: '✌️' },
+    ];
+
+    const INITIAL_SPOTS = [
+      {
+        id: 'spot-1',
+        name: 'Skatepark de la Muette',
+        category: 'Ride',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '16e',
+        address: '50 Boulevard Lannes, 75116 Paris',
+        transport: 'Porte Dauphine (M2), Avenue Henri Martin (RER C)',
+        description: 'Bowl et modules fluides au bord du bois, parfait en fin d’après-midi entre potes.',
+        badges: { 'pépouze': 14, 'spot safe': 19, 'très fréquenté': 11, 'à la cool': 22 },
+      },
+      {
+        id: 'spot-2',
+        name: 'Skatepark de Bercy',
+        category: 'Ride',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '12e',
+        address: '242 Rue de Bercy, 75012 Paris',
+        transport: 'Bercy (M6, M14), Gare de Lyon (M1, M14, RER A)',
+        description: 'Spot iconique et vaste avec courbes, rails et lignes rapides à deux pas de la Seine.',
+        badges: { 'pépouze': 9, 'spot safe': 15, 'très fréquenté': 31, 'à la cool': 24 },
+      },
+      {
+        id: 'spot-3',
+        name: 'Place de la République',
+        category: 'Ride',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '3e',
+        address: 'Place de la République, 75003 Paris',
+        transport: 'République (M3, M5, M8, M9, M11)',
+        description: 'Grand sol lisse, marches et ambiance street non-stop au cœur de l’Est parisien.',
+        badges: { 'pépouze': 8, 'spot safe': 14, 'très fréquenté': 38, 'à la cool': 27 },
+      },
+      {
+        id: 'spot-4',
+        name: 'Skatepark Jemmapes',
+        category: 'Ride',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '10e',
+        address: 'Quai de Jemmapes, 75010 Paris',
+        transport: 'Goncourt (M11), Jacques Bonsergent (M5)',
+        description: 'Spot canal avec curbs, plans inclinés et chill au bord de l’eau dès les beaux jours.',
+        badges: { 'pépouze': 17, 'spot safe': 18, 'très fréquenté': 16, 'à la cool': 25 },
+      },
+      {
+        id: 'spot-5',
+        name: 'Spot Street Palais de Tokyo',
+        category: 'Ride',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '16e',
+        address: '13 Avenue du Président Wilson, 75116 Paris',
+        transport: 'Iéna (M9), Alma-Marceau (M9)',
+        description: 'Esplanade minérale et lignes techniques face à la Tour Eiffel.',
+        badges: { 'pépouze': 10, 'spot safe': 16, 'très fréquenté': 21, 'à la cool': 18 },
+      },
+      {
+        id: 'spot-6',
+        name: 'Pump Track de la Villette',
+        category: 'Ride',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '19e',
+        address: '211 Avenue Jean Jaurès, 75019 Paris',
+        transport: 'Porte de la Villette (M7), Corentin Cariou (M7)',
+        description: 'Parcours de bosses idéal pour travailler le rythme en skate, trott ou BMX.',
+        badges: { 'pépouze': 13, 'spot safe': 20, 'très fréquenté': 15, 'à la cool': 21 },
+      },
+      {
+        id: 'spot-7',
+        name: 'Quais de Seine — Rive Gauche',
+        category: 'Ride',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '5e',
+        address: 'Quai Saint-Bernard, 75005 Paris',
+        transport: 'Jussieu (M7, M10), Gare d’Austerlitz (M5, M10, RER C)',
+        description: 'Cruising tranquille le long de l’eau avec arrêts musique et posés entre amis.',
+        badges: { 'pépouze': 26, 'spot safe': 22, 'très fréquenté': 19, 'à la cool': 34 },
+      },
+      {
+        id: 'spot-8',
+        name: 'Spot Skate Léon Blum',
+        category: 'Ride',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '11e',
+        address: 'Place Léon Blum, 75011 Paris',
+        transport: 'Voltaire (M9), Charonne (M9)',
+        description: 'Espace urbain animé avec modules accessibles pour sessions rapides après les cours.',
+        badges: { 'pépouze': 12, 'spot safe': 15, 'très fréquenté': 14, 'à la cool': 19 },
+      },
+      {
+        id: 'spot-9',
+        name: 'Reset Bar',
+        category: 'Fun & Indoor',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '1er',
+        address: '17 Rue du Cygne, 75001 Paris',
+        transport: 'Étienne Marcel (M4), Châtelet (M1, M4, M7, M11, M14)',
+        description: 'Bar dédié au rétro-gaming et aux consoles de salon avec bornes et tournois conviviaux.',
+        badges: { 'pépouze': 18, 'spot safe': 24, 'très fréquenté': 25, 'à la cool': 29 },
+      },
+      {
+        id: 'spot-10',
+        name: 'La Tête dans les Nuages',
+        category: 'Fun & Indoor',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '9e',
+        address: '5 Boulevard des Italiens, 75009 Paris',
+        transport: 'Richelieu-Drouot (M8, M9), Opéra (M3, M7, M8)',
+        description: 'Salle d’arcade et jeux d’adresse indoor pour enchaîner high-scores et défis en groupe.',
+        badges: { 'pépouze': 11, 'spot safe': 23, 'très fréquenté': 27, 'à la cool': 22 },
+      },
+      {
+        id: 'spot-11',
+        name: 'Boom Boom Villette — Arcade & Chill',
+        category: 'Fun & Indoor',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '19e',
+        address: '30 Avenue Corentin Cariou, 75019 Paris',
+        transport: 'Porte de la Villette (M7), Rosa Parks (RER E)',
+        description: 'Grand pôle indoor avec activités ludiques, food court et espaces pour passer la soirée.',
+        badges: { 'pépouze': 15, 'spot safe': 26, 'très fréquenté': 29, 'à la cool': 24 },
+      },
+      {
+        id: 'spot-12',
+        name: 'Joueur — Bar à Jeux',
+        category: 'Fun & Indoor',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '11e',
+        address: '109 Avenue Parmentier, 75011 Paris',
+        transport: 'Parmentier (M3), République (M3, M5, M8, M9, M11)',
+        description: 'Ludothèque massive pour découvrir des jeux d’ambiance et de stratégie à la cool.',
+        badges: { 'pépouze': 25, 'spot safe': 27, 'très fréquenté': 18, 'à la cool': 31 },
+      },
+      {
+        id: 'spot-13',
+        name: 'Arkose Nation',
+        category: 'Fun & Indoor',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '11e',
+        address: '35 Rue des Grands Champs, 75020 Paris',
+        transport: 'Nation (M1, M2, M6, M9, RER A)',
+        description: 'Bloc indoor accessible à tous les niveaux avec espace détente et cantine.',
+        badges: { 'pépouze': 16, 'spot safe': 28, 'très fréquenté': 22, 'à la cool': 25 },
+      },
+      {
+        id: 'spot-14',
+        name: 'MK2 Bibliothèque — Gaming & Lounge',
+        category: 'Fun & Indoor',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '13e',
+        address: '128-162 Avenue de France, 75013 Paris',
+        transport: 'Bibliothèque François Mitterrand (M14, RER C)',
+        description: 'Lieu vivant idéal pour se retrouver avant une séance ciné ou poser entre deux cours.',
+        badges: { 'pépouze': 21, 'spot safe': 25, 'très fréquenté': 20, 'à la cool': 23 },
+      },
+      {
+        id: 'spot-15',
+        name: 'Le Dernier Bar Avant la Fin du Monde',
+        category: 'Fun & Indoor',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '1er',
+        address: '19 Avenue Victoria, 75001 Paris',
+        transport: 'Châtelet (M1, M4, M7, M11, M14)',
+        description: 'QG pop-culture, jeux de société et univers geek sur plusieurs étages.',
+        badges: { 'pépouze': 19, 'spot safe': 24, 'très fréquenté': 23, 'à la cool': 26 },
+      },
+      {
+        id: 'spot-16',
+        name: 'Poinçon Paris — Salle & Patio',
+        category: 'Fun & Indoor',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '14e',
+        address: '124 Avenue du Général Leclerc, 75014 Paris',
+        transport: 'Porte d’Orléans (M4), Alésia (M4)',
+        description: 'Ancienne gare de la Petite Ceinture reconvertie avec espaces intérieurs et verrière.',
+        badges: { 'pépouze': 20, 'spot safe': 23, 'très fréquenté': 17, 'à la cool': 27 },
+      },
+      {
+        id: 'spot-17',
+        name: 'Episode Marais',
+        category: 'Style & Fripes',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '3e',
+        address: '12-16 Rue Tiquetonne, 75002 Paris',
+        transport: 'Étienne Marcel (M4), Châtelet (M1, M4, M7, M11, M14)',
+        description: 'Grand volume de pièces vintage, vestes workwear et denim à fouiller sans prise de tête.',
+        badges: { 'pépouze': 15, 'spot safe': 21, 'très fréquenté': 28, 'à la cool': 24 },
+      },
+      {
+        id: 'spot-18',
+        name: 'Kilo Shop Grands Boulevards',
+        category: 'Style & Fripes',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '9e',
+        address: '12 Boulevard Montmartre, 75009 Paris',
+        transport: 'Grands Boulevards (M8, M9), Richelieu-Drouot (M8, M9)',
+        description: 'Sélection streetwear et vintage au poids pour composer des outfits originaux.',
+        badges: { 'pépouze': 14, 'spot safe': 22, 'très fréquenté': 26, 'à la cool': 21 },
+      },
+      {
+        id: 'spot-19',
+        name: 'Vintage Désir',
+        category: 'Style & Fripes',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '4e',
+        address: '32 Rue des Rosiers, 75004 Paris',
+        transport: 'Saint-Paul (M1), Hôtel de Ville (M1, M11)',
+        description: 'Adresse incontournable dans le Marais pour chiner des pièces rétro et accessoires.',
+        badges: { 'pépouze': 12, 'spot safe': 20, 'très fréquenté': 29, 'à la cool': 19 },
+      },
+      {
+        id: 'spot-20',
+        name: 'Thanx God I’m a VIP',
+        category: 'Style & Fripes',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '10e',
+        address: '12 Rue de Lancry, 75010 Paris',
+        transport: 'République (M3, M5, M8, M9, M11), Jacques Bonsergent (M5)',
+        description: 'Friperie soignée à l’ambiance clubbing chic où l’on déniche des coupes pointues.',
+        badges: { 'pépouze': 17, 'spot safe': 22, 'très fréquenté': 18, 'à la cool': 25 },
+      },
+      {
+        id: 'spot-21',
+        name: 'Emmaüs Alternatives — Canal Saint-Martin',
+        category: 'Style & Fripes',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '10e',
+        address: '42 Quai de Jemmapes, 75010 Paris',
+        transport: 'Goncourt (M11), République (M3, M5, M8, M9, M11)',
+        description: 'Seconde main solidaire et engagée avec des arrivages réguliers à prix doux.',
+        badges: { 'pépouze': 22, 'spot safe': 25, 'très fréquenté': 19, 'à la cool': 28 },
+      },
+      {
+        id: 'spot-22',
+        name: 'Freep’Star — Rue de la Verrerie',
+        category: 'Style & Fripes',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '4e',
+        address: '8 Rue de la Verrerie, 75004 Paris',
+        transport: 'Hôtel de Ville (M1, M11), Châtelet',
+        description: 'Caverne d’Ali Baba des chineurs avec bacs à petits prix et pépites 90s/2000s.',
+        badges: { 'pépouze': 10, 'spot safe': 19, 'très fréquenté': 32, 'à la cool': 20 },
+      },
+      {
+        id: 'spot-23',
+        name: 'Guerrisol — Barbès',
+        category: 'Style & Fripes',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '18e',
+        address: '17-19 Boulevard de Rochechouart, 75009 Paris',
+        transport: 'Barbès-Rochechouart (M2, M4), Anvers (M2)',
+        description: 'Grand classique pour chasser les basiques, sweats et pièces oversize à petit budget.',
+        badges: { 'pépouze': 11, 'spot safe': 16, 'très fréquenté': 27, 'à la cool': 22 },
+      },
+      {
+        id: 'spot-24',
+        name: 'Chine Machine Fripes',
+        category: 'Style & Fripes',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '18e',
+        address: '100 Rue des Martyrs, 75018 Paris',
+        transport: 'Pigalle (M2, M12), Abbesses (M12)',
+        description: 'Sélection urbaine et rétro à deux pas des pentes de Pigalle et Montmartre.',
+        badges: { 'pépouze': 16, 'spot safe': 21, 'très fréquenté': 17, 'à la cool': 23 },
+      },
+      {
+        id: 'spot-25',
+        name: 'Butte Bergeyre',
+        category: 'Spots Photo',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '19e',
+        address: 'Rue Georges Lardennois, 75019 Paris',
+        transport: 'Botzaris (M7bis), Colonel Fabien (M2)',
+        description: 'Petite butte paisible avec vue dégagée sur le Sacré-Cœur et ruelles photogéniques.',
+        badges: { 'pépouze': 29, 'spot safe': 26, 'très fréquenté': 14, 'à la cool': 33 },
+      },
+      {
+        id: 'spot-26',
+        name: 'Passerelle Debilly & Tour Eiffel',
+        category: 'Spots Photo',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '16e',
+        address: 'Passerelle Debilly, 75116 Paris',
+        transport: 'Iéna (M9), Alma-Marceau (M9)',
+        description: 'Perspective graphique sur la Seine et la Dame de Fer, superbe au golden hour.',
+        badges: { 'pépouze': 18, 'spot safe': 22, 'très fréquenté': 28, 'à la cool': 24 },
+      },
+      {
+        id: 'spot-27',
+        name: 'La Campagne à Paris',
+        category: 'Spots Photo',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '20e',
+        address: 'Rue Irénée Blanc, 75020 Paris',
+        transport: 'Porte de Bagnolet (M3)',
+        description: 'Maisons de ville couvertes de lierre et escaliers calmes pour des portraits doux.',
+        badges: { 'pépouze': 31, 'spot safe': 27, 'très fréquenté': 10, 'à la cool': 29 },
+      },
+      {
+        id: 'spot-28',
+        name: 'Cour de l’Industrie / Passage du Prado',
+        category: 'Spots Photo',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '10e',
+        address: '16 Passage du Prado, 75010 Paris',
+        transport: 'Strasbourg-Saint-Denis (M4, M8, M9), Château d’Eau (M4)',
+        description: 'Passage discret et verdoyant offrant une pause visuelle loin de l’agitation.',
+        badges: { 'pépouze': 27, 'spot safe': 24, 'très fréquenté': 12, 'à la cool': 26 },
+      },
+      {
+        id: 'spot-29',
+        name: 'Colonnes de Buren — Palais-Royal',
+        category: 'Spots Photo',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '1er',
+        address: '2 Rue de Montpensier, 75001 Paris',
+        transport: 'Palais-Royal Musée du Louvre (M1, M7)',
+        description: 'Géométrie noir et blanc et arcades historiques pour shootings minimalistes.',
+        badges: { 'pépouze': 15, 'spot safe': 25, 'très fréquenté': 30, 'à la cool': 20 },
+      },
+      {
+        id: 'spot-30',
+        name: 'Street Art Butte-aux-Cailles',
+        category: 'Spots Photo',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '13e',
+        address: '5 Rue de la Butte-aux-Cailles, 75013 Paris',
+        transport: 'Corvisart (M6), Place d’Italie (M5, M6, M7)',
+        description: 'Fresques murales colorées et esprit village au sud de Paris.',
+        badges: { 'pépouze': 24, 'spot safe': 25, 'très fréquenté': 18, 'à la cool': 30 },
+      },
+      {
+        id: 'spot-31',
+        name: 'Pont de Bir-Hakeim',
+        category: 'Spots Photo',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '15e',
+        address: 'Pont de Bir-Hakeim, 75015 Paris',
+        transport: 'Bir-Hakeim (M6)',
+        description: 'Arches métalliques, métro aérien et cadrages cinématographiques sur la Seine.',
+        badges: { 'pépouze': 17, 'spot safe': 21, 'très fréquenté': 25, 'à la cool': 23 },
+      },
+      {
+        id: 'spot-32',
+        name: 'Jardin du Palais-Royal — Colonnes & Arbres',
+        category: 'Spots Photo',
+        city: 'Paris',
+        region: 'Île-de-France',
+        arrondissement: '1er',
+        address: '8 Rue de Valois, 75001 Paris',
+        transport: 'Palais-Royal Musée du Louvre (M1, M7), Pyramides (M7, M14)',
+        description: 'Allées symétriques et lumière filtrée idéale pour photos de look et instants posés.',
+        badges: { 'pépouze': 23, 'spot safe': 26, 'très fréquenté': 21, 'à la cool': 25 },
+      },
+      {
+        id: 'spot-fr-1',
+        name: 'Bowl du Prado',
+        category: 'Ride',
+        city: 'Marseille',
+        region: 'Provence-Alpes-Côte d’Azur',
+        arrondissement: '',
+        address: '234 Avenue Pierre Mendès France, 13008 Marseille',
+        transport: 'Métro Rond-Point du Prado (M2), Bus 19 / 83',
+        description: 'Le mythique bowl méditerranéen au bord de la mer avec courbes puissantes et ambiance sun-kissed.',
+        badges: { 'pépouze': 12, 'spot safe': 18, 'très fréquenté': 36, 'à la cool': 31 },
+      },
+      {
+        id: 'spot-fr-2',
+        name: 'Skatepark de la Guillotière / Berges du Rhône',
+        category: 'Ride',
+        city: 'Lyon',
+        region: 'Auvergne-Rhône-Alpes',
+        arrondissement: '',
+        address: 'Quai Claude Bernard, 69007 Lyon',
+        transport: 'Métro Guillotière (M1), Tram T1 Quai Claude Bernard',
+        description: 'Modules urbains et longues berges aménagées pour rider en vue du Rhône et des collines.',
+        badges: { 'pépouze': 19, 'spot safe': 22, 'très fréquenté': 25, 'à la cool': 28 },
+      },
+      {
+        id: 'spot-fr-3',
+        name: 'Skatepark des Chartrons',
+        category: 'Ride',
+        city: 'Bordeaux',
+        region: 'Nouvelle-Aquitaine',
+        arrondissement: '',
+        address: 'Quai des Chartrons, 33000 Bordeaux',
+        transport: 'Tram B Chartrons / Cours du Médoc',
+        description: 'Spot street et bowl le long de la Garonne, idéal pour poser en fin de journée.',
+        badges: { 'pépouze': 21, 'spot safe': 24, 'très fréquenté': 20, 'à la cool': 29 },
+      },
+      {
+        id: 'spot-fr-4',
+        name: 'Skatepark de la Citadelle',
+        category: 'Ride',
+        city: 'Lille',
+        region: 'Hauts-de-France',
+        arrondissement: '',
+        address: 'Avenue du 43e Régiment d’Infanterie, 59000 Lille',
+        transport: 'Métro Rihour (M1) + Bus, V’Lille Citadelle',
+        description: 'Espace skate et ride entouré de verdure aux portes du bois de la Citadelle.',
+        badges: { 'pépouze': 20, 'spot safe': 23, 'très fréquenté': 17, 'à la cool': 26 },
+      },
+      {
+        id: 'spot-fr-5',
+        name: 'La Piste des Géants & Machines de l’Île',
+        category: 'Fun & Indoor',
+        city: 'Nantes',
+        region: 'Pays de la Loire',
+        arrondissement: '',
+        address: 'Parc des Chantiers, Boulevard Léon Bureau, 44200 Nantes',
+        transport: 'Tram 1 Chantiers Navals',
+        description: 'Univers mécanique insolite et espaces ludiques sur l’ancienne île des chantiers navals.',
+        badges: { 'pépouze': 22, 'spot safe': 29, 'très fréquenté': 24, 'à la cool': 30 },
+      },
+      {
+        id: 'spot-fr-6',
+        name: 'La Cité du Vin & Bassins des Lumières',
+        category: 'Fun & Indoor',
+        city: 'Bordeaux',
+        region: 'Nouvelle-Aquitaine',
+        arrondissement: '',
+        address: 'Impasse Brown de Colstoun, 33300 Bordeaux',
+        transport: 'Tram B Bassins à Flot',
+        description: 'Immersion visuelle géante dans une ancienne base sous-marine pour une sortie indoor marquante.',
+        badges: { 'pépouze': 25, 'spot safe': 28, 'très fréquenté': 19, 'à la cool': 24 },
+      },
+      {
+        id: 'spot-fr-7',
+        name: 'Halle Tropisme — Culture & Chill',
+        category: 'Fun & Indoor',
+        city: 'Montpellier',
+        region: 'Occitanie',
+        arrondissement: '',
+        address: '121 Rue Fontcouverte, 34070 Montpellier',
+        transport: 'Tram 2 Mas Drevon / Lemasson',
+        description: 'Lieu créatif indoor et extérieur avec expos, jeux, ateliers et ambiance jeune active.',
+        badges: { 'pépouze': 24, 'spot safe': 26, 'très fréquenté': 22, 'à la cool': 32 },
+      },
+      {
+        id: 'spot-fr-8',
+        name: 'Les Halles de la Martinière & Jeux',
+        category: 'Fun & Indoor',
+        city: 'Lyon',
+        region: 'Auvergne-Rhône-Alpes',
+        arrondissement: '',
+        address: '20 Rue de la Martinière, 69001 Lyon',
+        transport: 'Métro Hôtel de Ville (M1, M4), Croix-Paquet (M4)',
+        description: 'Ambiance conviviale sur les pentes de la Croix-Rousse pour se retrouver au chaud.',
+        badges: { 'pépouze': 20, 'spot safe': 25, 'très fréquenté': 21, 'à la cool': 27 },
+      },
+      {
+        id: 'spot-fr-9',
+        name: 'Friperies de la Croix-Rousse',
+        category: 'Style & Fripes',
+        city: 'Lyon',
+        region: 'Auvergne-Rhône-Alpes',
+        arrondissement: '',
+        address: 'Grande Rue de la Croix-Rousse, 69004 Lyon',
+        transport: 'Métro Croix-Rousse (M4), Hénon (M4)',
+        description: 'Ruelles pentues et boutiques seconde main pour chiner des pièces rétro et street.',
+        badges: { 'pépouze': 23, 'spot safe': 25, 'très fréquenté': 18, 'à la cool': 29 },
+      },
+      {
+        id: 'spot-fr-10',
+        name: 'Cours Julien — Fripes & Streetwear',
+        category: 'Style & Fripes',
+        city: 'Marseille',
+        region: 'Provence-Alpes-Côte d’Azur',
+        arrondissement: '',
+        address: 'Cours Julien, 13006 Marseille',
+        transport: 'Métro Notre-Dame du Mont (M2), Castellane (M1, M2)',
+        description: 'Quartier alternatif bouillonnant de friperies, disquaires et fresques colorées.',
+        badges: { 'pépouze': 16, 'spot safe': 19, 'très fréquenté': 31, 'à la cool': 33 },
+      },
+      {
+        id: 'spot-fr-11',
+        name: 'Quartier Saint-Pierre — Fripes & Vintage',
+        category: 'Style & Fripes',
+        city: 'Bordeaux',
+        region: 'Nouvelle-Aquitaine',
+        arrondissement: '',
+        address: 'Rue Saint-James, 33000 Bordeaux',
+        transport: 'Tram A Place du Palais, Tram C Saint-Michel',
+        description: 'Petites boutiques vintage et fripes indépendantes au cœur du centre historique.',
+        badges: { 'pépouze': 20, 'spot safe': 24, 'très fréquenté': 21, 'à la cool': 25 },
+      },
+      {
+        id: 'spot-fr-12',
+        name: 'Krutenau — Fripes & Boutiques Indés',
+        category: 'Style & Fripes',
+        city: 'Strasbourg',
+        region: 'Grand Est',
+        arrondissement: '',
+        address: 'Rue de Zurich, 67000 Strasbourg',
+        transport: 'Tram C / E / F Université',
+        description: 'Quartier étudiant vivant avec sélections vintage, vestes et trouvailles abordables.',
+        badges: { 'pépouze': 24, 'spot safe': 26, 'très fréquenté': 16, 'à la cool': 28 },
+      },
+      {
+        id: 'spot-fr-13',
+        name: 'Le Mucem & Fort Saint-Jean',
+        category: 'Spots Photo',
+        city: 'Marseille',
+        region: 'Provence-Alpes-Côte d’Azur',
+        arrondissement: '',
+        address: '1 Esplanade du J4, 13002 Marseille',
+        transport: 'Métro Vieux-Port (M1), Joliette (M2)',
+        description: 'Résille de béton ajourée, passerelles et mer en arrière-plan pour des clichés graphiques.',
+        badges: { 'pépouze': 19, 'spot safe': 25, 'très fréquenté': 29, 'à la cool': 27 },
+      },
+      {
+        id: 'spot-fr-14',
+        name: 'Miroir d’Eau & Place de la Bourse',
+        category: 'Spots Photo',
+        city: 'Bordeaux',
+        region: 'Nouvelle-Aquitaine',
+        arrondissement: '',
+        address: 'Place de la Bourse, 33000 Bordeaux',
+        transport: 'Tram C Place de la Bourse',
+        description: 'Reflets sur l’eau et façades classiques pour des photos de groupe et d’architecture.',
+        badges: { 'pépouze': 22, 'spot safe': 27, 'très fréquenté': 26, 'à la cool': 25 },
+      },
+      {
+        id: 'spot-fr-15',
+        name: 'La Petite France & Canaux',
+        category: 'Spots Photo',
+        city: 'Strasbourg',
+        region: 'Grand Est',
+        arrondissement: '',
+        address: 'Rue du Bain-aux-Plantes, 67000 Strasbourg',
+        transport: 'Tram A / D Langstross Grand’Rue',
+        description: 'Maisons à colombages, passerelles et canaux paisibles très photogéniques toute l’année.',
+        badges: { 'pépouze': 27, 'spot safe': 28, 'très fréquenté': 23, 'à la cool': 26 },
+      },
+      {
+        id: 'spot-fr-16',
+        name: 'Confluence — Architecture & Quais',
+        category: 'Spots Photo',
+        city: 'Lyon',
+        region: 'Auvergne-Rhône-Alpes',
+        arrondissement: '',
+        address: '86 Quai Perrache, 69002 Lyon',
+        transport: 'Tram T1 Hôtel de Région Montrochet',
+        description: 'Volumes contemporains, passerelles et confluence fluviale pour un rendu moderne.',
+        badges: { 'pépouze': 23, 'spot safe': 26, 'très fréquenté': 17, 'à la cool': 25 },
+      },
+    ];
+
+    function safeLoadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (_err) {
+        return fallback;
+      }
+    }
+
+    function safeSaveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_err) {
+        // Ignore quota or storage restrictions
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getCategoryMeta(category) {
+      switch (category) {
+        case 'Ride':
+          return {
+            icon: '🛹',
+            badgeClass: 'bg-limeNeon/15 text-limeNeon border-limeNeon/35',
+          };
+        case 'Fun & Indoor':
+          return {
+            icon: '🕹️',
+            badgeClass: 'bg-violetNeon/15 text-purple-300 border-violetNeon/35',
+          };
+        case 'Style & Fripes':
+          return {
+            icon: '🧥',
+            badgeClass: 'bg-roseNeon/15 text-rose-300 border-roseNeon/35',
+          };
+        case 'Spots Photo':
+          return {
+            icon: '📸',
+            badgeClass: 'bg-blueNeon/15 text-sky-300 border-blueNeon/35',
+          };
+        default:
+          return {
+            icon: '⚡',
+            badgeClass: 'bg-zinc-800 text-zinc-200 border-line',
+          };
+      }
+    }
+
+    let customSpots = safeLoadJson(STORAGE_KEYS.CUSTOM_SPOTS, []);
+    let favorites = safeLoadJson(STORAGE_KEYS.FAVORITES, ['spot-1', 'spot-9', 'spot-17', 'spot-25', 'spot-fr-1']);
+    let userBadgeVotes = safeLoadJson(STORAGE_KEYS.BADGES, {});
+
+    let activeCategory = 'ALL';
+    let activeArrondissement = 'ALL';
+    let activeCity = 'ALL';
+    let activeBadgeFilter = 'ALL';
+    let onlyFavorites = false;
+    let searchQuery = '';
+
+    function getAllSpots() {
+      return [...customSpots, ...INITIAL_SPOTS];
+    }
+
+    function getSpotLocationLabel(spot) {
+      const city = spot.city || 'Paris';
+      const region = spot.region || (city === 'Paris' ? 'Île-de-France' : 'France');
+      if (city === 'Paris' && spot.arrondissement) {
+        return `Paris ${spot.arrondissement} • ${region}`;
+      }
+      return `${city} • ${region}`;
+    }
+
+    function getSpotBadges(spot) {
+      const base = spot.badges || {};
+      const votedMap = userBadgeVotes[spot.id] || {};
+      const result = {};
+      BADGE_TYPES.forEach((b) => {
+        const initialCount = Number(base[b.key] || 0);
+        const voted = Boolean(votedMap[b.key]);
+        result[b.key] = {
+          count: initialCount + (voted ? 1 : 0),
+          voted,
+        };
+      });
+      return result;
+    }
+
+    function getFilteredSpots() {
+      const q = searchQuery.trim().toLowerCase();
+      return getAllSpots().filter((spot) => {
+        if (activeCategory !== 'ALL' && spot.category !== activeCategory) {
+          return false;
+        }
+        if (activeArrondissement !== 'ALL' && spot.arrondissement !== activeArrondissement) {
+          return false;
+        }
+        if (activeCity !== 'ALL' && (spot.city || 'Paris') !== activeCity) {
+          return false;
+        }
+        if (onlyFavorites && !favorites.includes(spot.id)) {
+          return false;
+        }
+        if (activeBadgeFilter !== 'ALL') {
+          const badgesState = getSpotBadges(spot);
+          const targetBadge = badgesState[activeBadgeFilter];
+          if (!targetBadge || (!targetBadge.voted && targetBadge.count <= 0)) {
+            return false;
+          }
+        }
+        if (q) {
+          const hay = [
+            spot.name,
+            spot.category,
+            spot.city || 'Paris',
+            spot.region || '',
+            spot.arrondissement || '',
+            spot.address,
+            spot.transport,
+            spot.description,
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className =
+        'px-4 py-2.5 rounded-xl bg-obsidian border border-limeNeon/40 text-xs sm:text-sm font-semibold text-white shadow-xl animate-pop';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2400);
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    function shareSpot(spotId) {
+      const spot = getAllSpots().find((s) => s.id === spotId);
+      if (!spot) return;
+
+      const shareSummary = `${spot.name} (${getSpotLocationLabel(spot)}) — ${spot.address} • Transports : ${spot.transport} — ZOLT`;
+      const copied = copyTextFallback(shareSummary);
+      if (copied) {
+        showToast(`Lien & infos copiés pour ${spot.name}`);
+      } else {
+        showToast(`Spot prêt à partager : ${spot.name}`);
+      }
+    }
+
+    function toggleFavorite(spotId) {
+      if (favorites.includes(spotId)) {
+        favorites = favorites.filter((id) => id !== spotId);
+        showToast('Retiré des favoris');
+      } else {
+        favorites.push(spotId);
+        showToast('Ajouté aux favoris');
+      }
+      safeSaveJson(STORAGE_KEYS.FAVORITES, favorites);
+      renderApp();
+      const detailModal = document.getElementById('spotDetailModal');
+      if (detailModal && !detailModal.classList.contains('hidden')) {
+        openSpotDetailModal(spotId);
+      }
+    }
+
+    function toggleBadgeVote(spotId, badgeKey) {
+      if (!userBadgeVotes[spotId]) {
+        userBadgeVotes[spotId] = {};
+      }
+      const current = Boolean(userBadgeVotes[spotId][badgeKey]);
+      userBadgeVotes[spotId][badgeKey] = !current;
+      safeSaveJson(STORAGE_KEYS.BADGES, userBadgeVotes);
+      renderApp();
+      const detailModal = document.getElementById('spotDetailModal');
+      if (detailModal && !detailModal.classList.contains('hidden')) {
+        openSpotDetailModal(spotId);
+      }
+    }
+
+    function populateArrondissementSelect() {
+      const select = document.getElementById('arrondissementFilter');
+      if (!select) return;
+
+      const order = [
+        '1er', '2e', '3e', '4e', '5e', '6e', '7e', '8e', '9e', '10e',
+        '11e', '12e', '13e', '14e', '15e', '16e', '17e', '18e', '19e', '20e',
+      ];
+      const present = new Set(getAllSpots().map((s) => s.arrondissement));
+      const sorted = order.filter((a) => present.has(a));
+
+      const previousValue = activeArrondissement;
+      select.innerHTML = `<option value="ALL">Tous les arrondissements</option>`;
+      sorted.forEach((arr) => {
+        const opt = document.createElement('option');
+        opt.value = arr;
+        opt.textContent = `Paris ${arr}`;
+        select.appendChild(opt);
+      });
+      select.value = sorted.includes(previousValue) ? previousValue : 'ALL';
+      activeArrondissement = select.value;
+    }
+
+    function populateCitySelect() {
+      const select = document.getElementById('cityFilter');
+      if (!select) return;
+
+      const citiesSet = new Set(getAllSpots().map((s) => s.city || 'Paris'));
+      const cities = Array.from(citiesSet).sort((a, b) => {
+        if (a === 'Paris') return -1;
+        if (b === 'Paris') return 1;
+        return a.localeCompare(b, 'fr');
+      });
+
+      const previousCity = activeCity;
+      select.innerHTML = `<option value="ALL">Toute la France (Paris &amp; régions)</option>`;
+      cities.forEach((city) => {
+        const opt = document.createElement('option');
+        opt.value = city;
+        opt.textContent = city;
+        select.appendChild(opt);
+      });
+      select.value = cities.includes(previousCity) ? previousCity : 'ALL';
+      activeCity = select.value;
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('categoryFilters');
+      if (!container) return;
+
+      container.innerHTML = '';
+      CATEGORIES.forEach((cat) => {
+        const isActive = activeCategory === cat.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        let activeClasses = 'bg-limeNeon text-void border-limeNeon font-bold';
+        if (cat.id === 'Ride') activeClasses = 'bg-limeNeon text-void border-limeNeon font-bold';
+        if (cat.id === 'Fun & Indoor') activeClasses = 'bg-violetNeon text-white border-violetNeon font-bold';
+        if (cat.id === 'Style & Fripes') activeClasses = 'bg-roseNeon text-white border-roseNeon font-bold';
+        if (cat.id === 'Spots Photo') activeClasses = 'bg-blueNeon text-void border-blueNeon font-bold';
+
+        btn.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm border transition shrink-0 cursor-pointer ${
+          isActive
+            ? activeClasses
+            : 'bg-obsidian text-zinc-300 border-line hover:border-zinc-600 hover:text-white font-semibold'
+        }`;
+        btn.innerHTML = `<span>${cat.icon}</span><span>${escapeHtml(cat.label)}</span>`;
+        btn.addEventListener('click', () => {
+          activeCategory = cat.id;
+          renderApp();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSpotsGrid(filteredSpots) {
+      const grid = document.getElementById('spotsGrid');
+      const emptyState = document.getElementById('emptyState');
+      if (!grid || !emptyState) return;
+
+      if (filteredSpots.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filteredSpots
+        .map((spot) => {
+          const meta = getCategoryMeta(spot.category);
+          const isFav = favorites.includes(spot.id);
+          const badgesState = getSpotBadges(spot);
+
+          const badgesHtml = BADGE_TYPES.map((b) => {
+            const st = badgesState[b.key];
+            return `
+              <button
+                type="button"
+                data-badge-vote="${spot.id}::${b.key}"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                  st.voted
+                    ? 'bg-limeNeon/20 text-limeNeon border-limeNeon/50'
+                    : 'bg-obsidian text-zinc-300 border-line hover:border-zinc-500 hover:text-white'
+                }"
+              >
+                <span>${b.icon}</span>
+                <span>${escapeHtml(b.label)}</span>
+                <span class="opacity-80">${st.count}</span>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <article
+              data-open-spot="${spot.id}"
+              class="group rounded-2xl bg-surface border border-line hover:border-zinc-600 p-4 flex flex-col justify-between gap-3.5 transition cursor-pointer"
+            >
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2.5">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border ${meta.badgeClass}">
+                      <span>${meta.icon}</span>
+                      <span>${escapeHtml(spot.category)}</span>
+                    </span>
+                    <span class="px-2 py-1 rounded-lg text-xs font-semibold bg-obsidian text-zinc-300 border border-line">
+                      ${escapeHtml(getSpotLocationLabel(spot))}
+                    </span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      data-open-directions="${spot.id}"
+                      title="Itinéraire"
+                      aria-label="Itinéraire vers ${escapeHtml(spot.name)}"
+                      class="h-8 px-2.5 rounded-xl bg-[#22c55e] hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:ring-offset-2 focus:ring-offset-surface text-zinc-950 border border-emerald-300/80 flex items-center justify-center gap-1 text-xs font-extrabold shadow-sm transition cursor-pointer"
+                    >
+                      <span>↗</span>
+                      <span>Itinéraire</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-toggle-fav="${spot.id}"
+                      aria-label="Favori"
+                      class="w-8 h-8 rounded-xl bg-obsidian hover:bg-zinc-800 border border-line flex items-center justify-center text-sm transition cursor-pointer ${
+                        isFav ? 'text-roseNeon border-roseNeon/40' : 'text-zinc-400 hover:text-white'
+                      }"
+                    >
+                      ${isFav ? '♥' : '♡'}
+                    </button>
+                  </div>
+                </div>
+
+                <h2 class="font-display font-bold text-lg text-white group-hover:text-limeNeon transition mb-1.5">
+                  ${escapeHtml(spot.name)}
+                </h2>
+
+                <p class="text-xs sm:text-sm text-zinc-400 line-clamp-2 mb-3">
+                  ${escapeHtml(spot.description)}
+                </p>
+
+                <div class="space-y-1 text-xs text-zinc-300 bg-obsidian/70 rounded-xl p-2.5 border border-line/80">
+                  <div class="flex items-start gap-1.5">
+                    <span class="shrink-0">📍</span>
+                    <span>${escapeHtml(spot.address)}</span>
+                  </div>
+                  <div class="flex items-start gap-1.5 text-zinc-400">
+                    <span class="shrink-0">🚇</span>
+                    <span>${escapeHtml(spot.transport)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${badgesHtml}
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('[data-open-spot]').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if (
+            e.target.closest('[data-toggle-fav]') ||
+            e.target.closest('[data-badge-vote]') ||
+            e.target.closest('[data-open-directions]')
+          ) {
+            return;
+          }
+          const spotId = card.getAttribute('data-open-spot');
+          openSpotDetailModal(spotId);
+        });
+      });
+
+      grid.querySelectorAll('[data-open-directions]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const spotId = btn.getAttribute('data-open-directions');
+          openDirectionsModal(spotId);
+        });
+      });
+
+      grid.querySelectorAll('[data-toggle-fav]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(btn.getAttribute('data-toggle-fav'));
+        });
+      });
+
+      grid.querySelectorAll('[data-badge-vote]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const [spotId, badgeKey] = btn.getAttribute('data-badge-vote').split('::');
+          toggleBadgeVote(spotId, badgeKey);
+        });
+      });
+    }
+
+    function openSpotDetailModal(spotId) {
+      const spot = getAllSpots().find((s) => s.id === spotId);
+      const modal = document.getElementById('spotDetailModal');
+      const content = document.getElementById('spotDetailContent');
+      if (!spot || !modal || !content) return;
+
+      const meta = getCategoryMeta(spot.category);
+      const isFav = favorites.includes(spot.id);
+      const badgesState = getSpotBadges(spot);
+
+      const badgesHtml = BADGE_TYPES.map((b) => {
+        const st = badgesState[b.key];
+        return `
+          <button
+            type="button"
+            data-modal-badge="${b.key}"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+              st.voted
+                ? 'bg-limeNeon/20 text-limeNeon border-limeNeon/50'
+                : 'bg-obsidian text-zinc-300 border-line hover:border-zinc-500 hover:text-white'
+            }"
+          >
+            <span>${b.icon}</span>
+            <span>${escapeHtml(b.label)}</span>
+            <span class="font-bold">${st.count}</span>
+          </button>
+        `;
+      }).join('');
+
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border ${meta.badgeClass}">
+              <span>${meta.icon}</span>
+              <span>${escapeHtml(spot.category)}</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-obsidian text-zinc-300 border border-line">
+              ${escapeHtml(getSpotLocationLabel(spot))}
+            </span>
+          </div>
+
+          <button
+            id="closeDetailModalBtn"
+            type="button"
+            class="w-8 h-8 rounded-xl bg-obsidian hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <h2 class="font-display font-bold text-2xl text-white mb-2">${escapeHtml(spot.name)}</h2>
+        <p class="text-sm text-zinc-300 leading-relaxed mb-4">${escapeHtml(spot.description)}</p>
+
+        <div class="rounded-xl bg-obsidian border border-line p-3.5 space-y-2 text-xs sm:text-sm text-zinc-200 mb-4">
+          <div class="flex items-start gap-2">
+            <span>🗺️</span>
+            <span><strong>Localisation :</strong> ${escapeHtml(getSpotLocationLabel(spot))}</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span>📍</span>
+            <span><strong>Adresse :</strong> ${escapeHtml(spot.address)}</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span>🚇</span>
+            <span><strong>Accès :</strong> ${escapeHtml(spot.transport)}</span>
+          </div>
+        </div>
+
+        <div class="mb-5">
+          <p class="text-xs font-semibold text-zinc-400 mb-2">Vibe &amp; badges de la commu :</p>
+          <div class="flex flex-wrap gap-2">
+            ${badgesHtml}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-line">
+          <button
+            id="modalToggleFavBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-obsidian hover:bg-zinc-800 border border-line transition cursor-pointer ${
+              isFav ? 'text-roseNeon border-roseNeon/40' : 'text-white'
+            }"
+          >
+            ${isFav ? '♥ Dans les favoris' : '♡ Ajouter aux favoris'}
+          </button>
+
+          <button
+            id="modalShareBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-obsidian hover:bg-zinc-800 text-zinc-200 border border-line transition cursor-pointer"
+          >
+            🔗 Partager
+          </button>
+
+          <button
+            id="modalDirectionsBtn"
+            type="button"
+            class="ml-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#22c55e] hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:ring-offset-2 focus:ring-offset-surface text-zinc-950 border border-emerald-300/80 transition cursor-pointer"
+          >
+            <span>↗</span>
+            <span>Itinéraire</span>
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+
+      document.getElementById('closeDetailModalBtn')?.addEventListener('click', () => {
+        modal.classList.add('hidden');
+      });
+
+      document.getElementById('modalToggleFavBtn')?.addEventListener('click', () => {
+        toggleFavorite(spot.id);
+      });
+
+      document.getElementById('modalShareBtn')?.addEventListener('click', () => {
+        shareSpot(spot.id);
+      });
+
+      document.getElementById('modalDirectionsBtn')?.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        openDirectionsModal(spot.id);
+      });
+
+      content.querySelectorAll('[data-modal-badge]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          toggleBadgeVote(spot.id, btn.getAttribute('data-modal-badge'));
+        });
+      });
+    }
+
+    function openDirectionsModal(spotId) {
+      const spot = getAllSpots().find((s) => s.id === spotId);
+      const modal = document.getElementById('directionsModal');
+      const content = document.getElementById('directionsModalContent');
+      if (!spot || !modal || !content) return;
+
+      const meta = getCategoryMeta(spot.category);
+      const queryEncoded = encodeURIComponent(`${spot.name} ${spot.address}`);
+      const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${queryEncoded}`;
+      const appleMapsUrl = `https://maps.apple.com/?q=${queryEncoded}`;
+      const citymapperUrl = `https://citymapper.com/directions?endcoord=&endname=${encodeURIComponent(
+        spot.name
+      )}&endaddress=${encodeURIComponent(spot.address)}`;
+
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-extrabold bg-[#22c55e] text-zinc-950">
+              <span>↗</span>
+              <span>Itinéraire</span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold border ${meta.badgeClass}">
+              <span>${meta.icon}</span>
+              <span>${escapeHtml(spot.category)}</span>
+            </span>
+          </div>
+
+          <button
+            id="closeDirectionsModalBtn"
+            type="button"
+            class="w-8 h-8 rounded-xl bg-obsidian hover:bg-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <h2 id="directionsModalTitle" class="font-display font-bold text-xl text-white mb-1">
+          ${escapeHtml(spot.name)}
+        </h2>
+        <p class="text-xs font-semibold text-[#22c55e] mb-4">
+          ${escapeHtml(getSpotLocationLabel(spot))}
+        </p>
+
+        <div class="rounded-xl bg-obsidian border border-line p-3.5 space-y-2.5 text-xs sm:text-sm text-zinc-200 mb-4">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2">
+              <span class="shrink-0">📍</span>
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Adresse exacte</div>
+                <div class="font-medium text-white">${escapeHtml(spot.address)}</div>
+              </div>
+            </div>
+            <button
+              id="copyAddressBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold bg-surface hover:bg-zinc-800 text-[#22c55e] border border-[#22c55e]/35 focus:outline-none focus:ring-2 focus:ring-[#22c55e] transition cursor-pointer shrink-0"
+            >
+              Copier
+            </button>
+          </div>
+
+          <div class="flex items-start gap-2 pt-2 border-t border-line/80">
+            <span class="shrink-0">🚇</span>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Métro / RER / Transports</div>
+              <div class="text-zinc-200">${escapeHtml(spot.transport)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 mb-4">
+          <div class="text-xs font-semibold text-zinc-400">Ouvrir l’itinéraire dans :</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <a
+              href="${googleMapsUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-extrabold bg-[#22c55e] hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-[#22c55e] focus:ring-offset-2 focus:ring-offset-surface text-zinc-950 transition text-center"
+            >
+              <span>↗</span>
+              <span>Google Maps</span>
+            </a>
+
+            <a
+              href="${appleMapsUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-obsidian hover:bg-zinc-800 text-white border border-line transition text-center"
+            >
+              <span>🗺️</span>
+              <span>Apple Plans</span>
+            </a>
+
+            <a
+              href="${citymapperUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-obsidian hover:bg-zinc-800 text-limeNeon border border-limeNeon/30 transition text-center"
+            >
+              <span>🚆</span>
+              <span>Citymapper</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-line">
+          <button
+            id="backToSpotDetailBtn"
+            type="button"
+            class="text-xs font-semibold text-zinc-400 hover:text-white transition cursor-pointer"
+          >
+            ← Voir la fiche complète
+          </button>
+          <button
+            id="doneDirectionsBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-obsidian hover:bg-zinc-800 text-zinc-200 border border-line transition cursor-pointer"
+          >
+            Fermer
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+
+      const closeDirections = () => modal.classList.add('hidden');
+      document.getElementById('closeDirectionsModalBtn')?.addEventListener('click', closeDirections);
+      document.getElementById('doneDirectionsBtn')?.addEventListener('click', closeDirections);
+      document.getElementById('backToSpotDetailBtn')?.addEventListener('click', () => {
+        closeDirections();
+        openSpotDetailModal(spot.id);
+      });
+
+      document.getElementById('copyAddressBtn')?.addEventListener('click', () => {
+        const textToCopy = `${spot.name} — ${spot.address} (${spot.transport})`;
+        if (copyTextFallback(textToCopy)) {
+          showToast(`Adresse copiée : ${spot.address}`);
+        } else {
+          showToast('Impossible de copier automatiquement');
+        }
+      });
+    }
+
+    function pickRandomSpot() {
+      const pool = getFilteredSpots();
+      const list = pool.length > 0 ? pool : getAllSpots();
+      if (list.length === 0) return;
+      const randomSpot = list[Math.floor(Math.random() * list.length)];
+      openSpotDetailModal(randomSpot.id);
+    }
+
+    function hasActiveFilters() {
+      return (
+        activeCategory !== 'ALL' ||
+        activeArrondissement !== 'ALL' ||
+        activeCity !== 'ALL' ||
+        activeBadgeFilter !== 'ALL' ||
+        onlyFavorites ||
+        searchQuery.trim() !== ''
+      );
+    }
+
+    function renderApp() {
+      populateArrondissementSelect();
+      populateCitySelect();
+      renderCategoryFilters();
+
+      const favBtn = document.getElementById('favoritesFilterBtn');
+      const favIcon = document.getElementById('favBtnIcon');
+      const favBadge = document.getElementById('favCountBadge');
+      if (favBtn && favIcon && favBadge) {
+        favBadge.textContent = String(favorites.length);
+        favIcon.textContent = onlyFavorites ? '♥' : '♡';
+        favBtn.setAttribute('aria-pressed', String(onlyFavorites));
+        if (onlyFavorites) {
+          favBtn.className =
+            'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-roseNeon/20 text-roseNeon border border-roseNeon/40 transition cursor-pointer';
+        } else {
+          favBtn.className =
+            'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-obsidian hover:bg-zinc-800 text-zinc-200 border border-line transition cursor-pointer';
+        }
+      }
+
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      if (clearSearchBtn) {
+        clearSearchBtn.classList.toggle('hidden', !searchQuery.trim());
+      }
+
+      const filtered = getFilteredSpots();
+      const totalAll = getAllSpots().length;
+      const resultsCount = document.getElementById('resultsCount');
+      if (resultsCount) {
+        resultsCount.textContent = `${filtered.length} spot${filtered.length > 1 ? 's' : ''} trouvé${
+          filtered.length > 1 ? 's' : ''
+        } sur ${totalAll}`;
+      }
+
+      const resetBtn = document.getElementById('resetFiltersBtn');
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', !hasActiveFilters());
+      }
+
+      renderSpotsGrid(filtered);
+    }
+
+    function bindAllEvents() {
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const arrFilter = document.getElementById('arrondissementFilter');
+      const cityFilter = document.getElementById('cityFilter');
+      const badgeFilter = document.getElementById('badgeFilter');
+      const favFilterBtn = document.getElementById('favoritesFilterBtn');
+      const randomBtn = document.getElementById('randomSpotBtn');
+      const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+      const emptyResetBtn = document.getElementById('emptyResetBtn');
+
+      searchInput?.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderApp();
+      });
+
+      clearSearchBtn?.addEventListener('click', () => {
+        searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        renderApp();
+      });
+
+      arrFilter?.addEventListener('change', (e) => {
+        activeArrondissement = e.target.value;
+        renderApp();
+      });
+
+      cityFilter?.addEventListener('change', (e) => {
+        activeCity = e.target.value;
+        renderApp();
+      });
+
+      badgeFilter?.addEventListener('change', (e) => {
+        activeBadgeFilter = e.target.value;
+        renderApp();
+      });
+
+      favFilterBtn?.addEventListener('click', () => {
+        onlyFavorites = !onlyFavorites;
+        renderApp();
+      });
+
+      randomBtn?.addEventListener('click', pickRandomSpot);
+
+      const resetAll = () => {
+        activeCategory = 'ALL';
+        activeArrondissement = 'ALL';
+        activeCity = 'ALL';
+        activeBadgeFilter = 'ALL';
+        onlyFavorites = false;
+        searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        renderApp();
+      };
+
+      resetFiltersBtn?.addEventListener('click', resetAll);
+      emptyResetBtn?.addEventListener('click', resetAll);
+
+      const detailModal = document.getElementById('spotDetailModal');
+      detailModal?.addEventListener('click', (e) => {
+        if (e.target === detailModal) {
+          detailModal.classList.add('hidden');
+        }
+      });
+
+      const directionsModal = document.getElementById('directionsModal');
+      directionsModal?.addEventListener('click', (e) => {
+        if (e.target === directionsModal) {
+          directionsModal.classList.add('hidden');
+        }
+      });
+
+      const addModal = document.getElementById('addSpotModal');
+      const openAddBtn = document.getElementById('openAddSpotBtn');
+      const closeAddBtn = document.getElementById('closeAddSpotBtn');
+      const cancelAddBtn = document.getElementById('cancelAddSpotBtn');
+      const addForm = document.getElementById('addSpotForm');
+
+      openAddBtn?.addEventListener('click', () => {
+        addModal?.classList.remove('hidden');
+      });
+
+      const closeAddModal = () => {
+        addModal?.classList.add('hidden');
+      };
+
+      closeAddBtn?.addEventListener('click', closeAddModal);
+      cancelAddBtn?.addEventListener('click', closeAddModal);
+      addModal?.addEventListener('click', (e) => {
+        if (e.target === addModal) closeAddModal();
+      });
+
+      addForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(addForm);
+        const name = String(formData.get('name') || '').trim();
+        const category = String(formData.get('category') || 'Ride').trim();
+        const arrondissement = String(formData.get('arrondissement') || '').trim();
+        const city = String(formData.get('city') || 'Paris').trim();
+        const region = String(formData.get('region') || 'Île-de-France').trim();
+        const address = String(formData.get('address') || '').trim();
+        const transport = String(formData.get('transport') || '').trim();
+        const description = String(formData.get('description') || '').trim();
+
+        if (!name || !city || !region || !address || !transport || !description) return;
+
+        const newSpot = {
+          id: `custom-${Date.now()}`,
+          name,
+          category,
+          city,
+          region,
+          arrondissement,
+          address,
+          transport,
+          description,
+          badges: { 'pépouze': 1, 'spot safe': 1, 'très fréquenté': 0, 'à la cool': 1 },
+        };
+
+        customSpots.unshift(newSpot);
+        safeSaveJson(STORAGE_KEYS.CUSTOM_SPOTS, customSpots);
+        addForm.reset();
+        closeAddModal();
+        renderApp();
+        showToast(`Spot « ${name} » ajouté !`);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          detailModal?.classList.add('hidden');
+          directionsModal?.classList.add('hidden');
+          addModal?.classList.add('hidden');
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bindAllEvents();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
